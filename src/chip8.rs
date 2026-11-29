@@ -252,3 +252,35 @@ impl Chip8 {
         self.keypad[key] = pressed;
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_timers() {
+        let mut chip8 = Chip8::new();
+        chip8.delay_timer = 2;
+        chip8.tick_timers();
+        assert_eq!(chip8.delay_timer, 1);
+        chip8.tick_timers();
+        chip8.tick_timers();
+        assert_eq!(chip8.delay_timer, 0);
+    }
+
+    #[test]
+    #[should_panic(expected = "ROM too large")]
+    fn test_load_roms() {
+        let mut chip8 = Chip8::new();
+        let rom = [0x00; 8192];
+        chip8.load_rom(&rom);
+    }
+
+    #[test]
+    #[should_panic(expected = "unknown opcode: 0x0000")]
+    fn test_unknown_opcode() {
+        let mut chip8 = Chip8::new();
+        chip8.load_rom(&[0x00, 0x00]);
+        chip8.cycle();
+    }
+}
